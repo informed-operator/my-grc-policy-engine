@@ -99,7 +99,7 @@ deny contains msg if {
 	msg := sprintf("%s [%s] %s: %s", [v.control_id, v.rule_id, v.resource, v.message])
 }
 
-deny[msg] {
+deny contains msg if {
     input.iam.requested_role == "Administrator"
     not access.allow_emergency_access
     msg := "ISO 27001 A.9 Violation: Direct Administrator assignment blocked. Requires active break-glass authorization."
