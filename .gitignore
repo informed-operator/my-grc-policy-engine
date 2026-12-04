@@ -9,3 +9,4 @@ opa
 tfplan
 LICENSE.txt
 *.exe
+!exceptions/exceptions.json

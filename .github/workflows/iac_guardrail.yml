@@ -105,7 +105,7 @@ jobs:
             }' > opa_input.json
 
           DENIALS=$(opa eval \
-            --data policies/break_glass.rego \
+            --data policies/break_glass.rego exceptions/exceptions.json \
             --input opa_input.json \
             "data.compliance.iso27001.access.emergency_access_deny" \
             --format raw)
