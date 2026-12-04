@@ -73,8 +73,8 @@ jobs:
 
       - name: Evaluate Break-Glass & Admin Elevation
         env:
-          REQUESTED_ROLE: ${{ inputs.requested_role || 'Administrator' }}
-          EMERGENCY_ENABLED: ${{ inputs.emergency_enabled == 'true' }}
+          REQUESTED_ROLE: ${{ inputs.requested_role || 'ReadOnly' }}
+          EMERGENCY_ENABLED: ${{ inputs.emergency_enabled == 'false' }}
           TICKET_ID: ${{ inputs.ticket_id || '' }}
           DURATION_HOURS: ${{ inputs.duration_hours || '0' }}
         run: |
