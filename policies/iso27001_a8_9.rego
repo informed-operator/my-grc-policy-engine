@@ -101,7 +101,7 @@ deny contains msg if {
 
 deny contains msg if {
     input.iam.requested_role == "Administrator"
-    not access.allow_emergency_access
+    count(access.emergency_access_deny) != 0
     msg := "ISO 27001 A.9 Violation: Direct Administrator assignment blocked. Requires active break-glass authorization."
 }
 
