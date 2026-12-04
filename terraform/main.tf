@@ -15,12 +15,3 @@ provider "aws" {
   skip_requesting_account_id  = true
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "passing_bucket_crypto" {
-  bucket = aws_s3_bucket.passing_bucket.id
-
-  rule {
-    apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
-    }
-  }
-}

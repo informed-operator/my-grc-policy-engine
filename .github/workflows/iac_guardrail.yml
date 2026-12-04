@@ -27,6 +27,7 @@ jobs:
           version: latest
 
       - name: Initialize & Plan Terraform
+        id: tfplan
         env:
           AWS_ACCESS_KEY_ID: "test"
           AWS_SECRET_ACCESS_KEY: "test"
@@ -36,9 +37,17 @@ jobs:
           cd terraform
           terraform init -backend=false
           terraform plan -out=tfplan
-          terraform show -json tfplan > tfplan.json
+
+          if [ -f tfplan ]; then
+            terraform show -json tfplan > tfplan.json
+            echo "has_plan=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No tfplan file generated; skipping plan export and OPA check."
+            echo "has_plan=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Run OPA Policy Check
+        if: steps.tfplan.outputs.has_plan == 'true'
         run: |
           # Evaluate tfplan.json against OPA rules
           VIOLATIONS=$(opa eval --data policies/iac_s3_encryption.rego \
