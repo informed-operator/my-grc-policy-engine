@@ -9,17 +9,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "us-east-1"
-}
-
-# VIOLATION: Missing server-side encryption configuration
-resource "aws_s3_bucket" "failing_bucket" {
-  bucket = "grc-audit-unencrypted-data-bucket"
-}
-
-# COMPLIANT: Server-side encryption explicit
-resource "aws_s3_bucket" "passing_bucket" {
-  bucket = "grc-audit-secure-data-bucket"
+  region = "us-east-2"
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "passing_bucket_crypto" {
