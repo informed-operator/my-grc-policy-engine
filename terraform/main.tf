@@ -15,3 +15,10 @@ provider "aws" {
   skip_requesting_account_id  = true
 }
 
+resource "aws_s3_bucket" "example" {
+  bucket = "my-example-bucket"
+}
+
+resource "aws_s3_bucket" "example-1" {
+  bucket = "my-example-bucket-1"
+}
