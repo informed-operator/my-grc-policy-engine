@@ -2,6 +2,7 @@ package iso27001.a8_9
 
 import data.lib.findings
 import rego.v1
+import data.compliance.iso27001.access
 
 control_id := "A.8.9"
 
@@ -96,6 +97,12 @@ violations contains findings.finding(
 deny contains msg if {
 	some v in violations
 	msg := sprintf("%s [%s] %s: %s", [v.control_id, v.rule_id, v.resource, v.message])
+}
+
+deny contains msg if {
+    input.iam.requested_role == "Administrator"
+    count(access.emergency_access_deny) != 0
+    msg := "ISO 27001 A.9 Violation: Direct Administrator assignment blocked. Requires active break-glass authorization."
 }
 
 _has_baseline(asset) if {
