@@ -1,6 +1,7 @@
 package iso27001.iac.a8_24
 
 import rego.v1
+import data.compliance.exceptions
 
 # Default rule: bucket is non-compliant unless SSE resource exists
 default allow := false
@@ -27,6 +28,7 @@ encrypted_s3_buckets contains bucket_ref if {
 violations contains violation if {
     some bucket in proposed_s3_buckets
     not bucket in encrypted_s3_buckets
+    not exceptions.has_valid_exception("A.8.24", bucket)
     
     violation := {
         "control_id": "A.8.24",
