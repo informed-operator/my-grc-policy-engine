@@ -6,6 +6,7 @@ on:
     paths:
       - 'terraform/**'
       - 'policies/**'
+      - '.github/workflows/**'
   workflow_dispatch:
     inputs:
       requested_role:
@@ -117,5 +118,30 @@ jobs:
           COUNT=$(echo "$DENIALS" | jq 'length')
           if [ "$COUNT" -gt "0" ]; then
             echo "::error::Break-Glass / Admin Elevation Check Failed ($COUNT violation(s))."
+            exit 1
+          fi
+
+      - name: Evaluate IaC Guardrails
+        run: |
+          if [ ! -f terraform/tfplan.json ]; then
+            echo "No tfplan.json found; skipping IaC plan evaluation."
+            exit 0
+          fi
+
+          DATA_ARGS=(--data policies/)
+          if [ -f exceptions/exceptions.json ]; then
+            DATA_ARGS+=(--data exceptions/exceptions.json)
+          fi
+
+          VIOLATIONS=$(opa eval \
+            "${DATA_ARGS[@]}" \
+            --input terraform/tfplan.json \
+            "data.iso27001.iac.a8_24.violations" \
+            --format raw)
+
+          echo "$VIOLATIONS" | jq .
+          COUNT=$(echo "$VIOLATIONS" | jq 'length')
+          if [ "$COUNT" -gt "0" ]; then
+            echo "::error::IaC compliance check failed ($COUNT violation(s))."
             exit 1
           fi
