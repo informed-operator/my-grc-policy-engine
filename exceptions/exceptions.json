@@ -1,3 +1,11 @@
 {
-  "exceptions": []
+  "exceptions": [
+    {
+      "rule_id": "A.8.24",
+      "resource": "my-example-bucket",
+      "owner": "bob.dylan",
+      "reason": "Legacy vendor integration pending KMS support; tracked in SEC-204",
+      "expires_at": "2027-01-15T00:00:00Z"
+    }
+  ]
 }
