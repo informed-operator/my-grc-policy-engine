@@ -27,7 +27,6 @@ encrypted_s3_buckets contains bucket_ref if {
 # Generate findings for unencrypted buckets
 violations contains violation if {
     some bucket in proposed_s3_buckets
-    sprintf("Bucket: %s", [bucket])
     not bucket in encrypted_s3_buckets
     not exceptions.has_valid_exception("A.8.24", bucket)
     
