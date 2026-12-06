@@ -98,7 +98,7 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "#### AWS Findings (A.8.9):" >> "$GITHUB_STEP_SUMMARY"
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
-          cat $(jq -c '.result[0].expressions[0].value // []' aws_results.json) >> "$GITHUB_STEP_SUMMARY"
+          cat aws_results.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: 4b. Generate Markdown Audit Evidence Summary
