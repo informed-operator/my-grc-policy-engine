@@ -65,12 +65,18 @@ jobs:
       - name: 3b. Evaluate AWS Compliance Policy (A.8.9)
         run: |
           echo "=== Evaluating AWS Telemetry against ISO 27001 A.8.9 ==="
-          VIOLATIONS=$(opa eval --data policies/ --input aws_input.json "data.iso27001.a8_9.violations" --format pretty > aws_results.json) 
-          cat aws_results.json
+          opa eval \
+            --data policies/ \
+            --input aws_input.json \
+            --format json \
+            "data.iso27001.a8_9.violations" > aws_results.json
 
+          VIOLATIONS=$(jq -c '.result[0].expressions[0].value // []' aws_results.json)
           echo "$VIOLATIONS" | jq .
+
           COUNT=$(echo "$VIOLATIONS" | jq 'length')
           echo "Total AWS Violations Found: $COUNT"
+
           if [ "$COUNT" -gt "0" ]; then
             echo "::error::AWS compliance check failed ($COUNT violation(s))."
             exit 1
