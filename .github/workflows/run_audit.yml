@@ -107,7 +107,16 @@ jobs:
           jq -s '{
             result: [{
               expressions: [{
-                value: ([.[].result[]?.expressions[]?.value // []] | add)
+                value: (
+                  [
+                    .[]
+                    | if type == "array" then .
+                      elif type == "object" and has("result") then (.result[]?.expressions[]?.value // [])
+                      else []
+                      end
+                  ]
+                  | add // []
+                )
               }]
             }]
           }' github_results.json aws_results.json > audit_results.json
