@@ -150,7 +150,7 @@ def main():
     
     output = {"repositories": collected_repos}
 
-    output_path = "input.json"
+    output_path = "github_input.json"
     with open(output_path, "w") as f:
         json.dump(output, f, indent=2)
 
