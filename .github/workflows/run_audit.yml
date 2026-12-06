@@ -82,7 +82,7 @@ jobs:
             exit 1
           fi
 
-      - name: 4. Generate Step Summary Report
+      - name: 4a. Generate Step Summary Report
         if: always()
         run: |
           for f in github_results.json aws_results.json; do
@@ -101,6 +101,23 @@ jobs:
           cat aws_results.json >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: 4b. Generate Markdown Audit Evidence Summary
+        if: always()
+        run: |
+          jq -s '{
+            result: [{
+              expressions: [{
+                value: ([.[].result[]?.expressions[]?.value // []] | add)
+              }]
+            }]
+          }' github_results.json aws_results.json > audit_results.json
+
+          python scripts/generate_audit_report.py \
+            --input audit_results.json \
+            --output audit_summary.md
+
+          cat audit_summary.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: 5. Archive Telemetry & Audit Evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -111,4 +128,5 @@ jobs:
             aws_input.json
             github_results.json
             aws_results.json
+            audit_summary.md
           retention-days: 30
