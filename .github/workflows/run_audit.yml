@@ -59,15 +59,13 @@ jobs:
       - name: 3a. Evaluate GitHub Compliance Policy (A.8.28)
         run: |
           echo "=== Evaluating GitHub Telemetry against ISO 27001 A.8.28 ==="
-          opa eval --data policies/ --input github_input.json --format json \
-            "data.iso27001.a8_28.violations" > github_results.json
+          opa eval --data policies/ --input github_input.json "data.iso27001.a8_28.violations" --format pretty > github_results.json
           cat github_results.json
 
       - name: 3b. Evaluate AWS Compliance Policy (A.8.9)
         run: |
           echo "=== Evaluating AWS Telemetry against ISO 27001 A.8.9 ==="
-          opa eval --data policies/ --input aws_input.json --format json \
-            "data.iso27001.a8_9.violations" > aws_results.json
+          opa eval --data policies/ --input aws_input.json "data.iso27001.a8_9.violations" --format pretty > aws_results.json
           cat aws_results.json
 
       - name: 4. Generate Step Summary Report
@@ -76,20 +74,18 @@ jobs:
           for f in github_results.json aws_results.json; do
             if [ ! -f "$f" ]; then echo "{}" > "$f"; fi
           done
-          {
-            echo "# 🛡️ ISO 27001 Audit Report"
-            echo "### Controls Evaluated: **A.8.28 (Secure Coding) & A.8.9 (Configuration Management)**"
-            echo ""
-            echo "#### GitHub Findings (A.8.28):"
-            echo '```json'
-            cat github_results.json
-            echo '```'
-            echo ""
-            echo "#### AWS Findings (A.8.9):"
-            echo '```json'
-            cat aws_results.json
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "# 🛡️ ISO 27001 Audit Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Controls Evaluated: **A.8.28 (Secure Coding) & A.8.9 (Configuration Management)**" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### GitHub Findings (A.8.28):" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat github_results.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### AWS Findings (A.8.9):" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat aws_results.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: 5. Archive Telemetry & Audit Evidence
         if: always()
