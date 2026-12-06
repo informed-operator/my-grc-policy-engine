@@ -10,7 +10,7 @@ def collect_mock_assets() -> dict:
                 "id": "aws_security_group.example",
                 "in_scope": True,
                 "baseline_id": "cis-aws-baseline-v1",
-                "baseline_approved": False,
+                "baseline_approved": True,
                 "baseline_reviewed_within_days": 15,
                 "config_monitored": True,
                 "drift_detected": False,
