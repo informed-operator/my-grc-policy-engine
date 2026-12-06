@@ -40,38 +40,61 @@ jobs:
           echo "=== Running OPA Policy Tests ==="
           opa test policies/ tests/ --ignore="*.json" -v
 
-      - name: 2. Execute GitHub Telemetry Collector
+      - name: 2a. Execute GitHub Telemetry Collector
         env:
           GITHUB_TOKEN: ${{ secrets.AUDIT_PAT }}
           TARGET_REPOS: "informed-operator/my-grc-policy-engine,informed-operator/grc-test-target-failing"
+          OUTPUT_FILE: "github_input.json"
         run: |
-          echo "=== Collecting Target Telemetry ==="
+          echo "=== Collecting GitHub Telemetry ==="
           python collectors/github_collector.py
 
-      - name: 3. Evaluate Compliance Policy
+      - name: 2b. Execute AWS Telemetry Collector
+        env:
+          OUTPUT_FILE: "aws_input.json"
         run: |
-          echo "=== Evaluating Telemetry against ISO 27001 A.8.28 Policy ==="
-          if [ ! -f audit_results.json ]; then touch audit_results.json; fi
-          opa eval --data policies/ --input input.json "data.iso27001.a8_28.violations" --format pretty > audit_results.json
-          cat audit_results.json
+          echo "=== Collecting AWS Telemetry (Mocked) ==="
+          python collectors/aws_collector.py
 
-      - name: 4. Generate GitHub Step Summary Report
+      - name: 3a. Evaluate GitHub Compliance Policy (A.8.28)
+        run: |
+          echo "=== Evaluating GitHub Telemetry against ISO 27001 A.8.28 ==="
+          opa eval --data policies/ --input github_input.json "data.iso27001.a8_28.violations" --format pretty > github_results.json
+          cat github_results.json
+
+      - name: 3b. Evaluate AWS Compliance Policy (A.8.9)
+        run: |
+          echo "=== Evaluating AWS Telemetry against ISO 27001 A.8.9 ==="
+          opa eval --data policies/ --input aws_input.json "data.iso27001.a8_9.violations" --format pretty > aws_results.json
+          cat aws_results.json
+
+      - name: 4. Generate Step Summary Report
         if: always()
         run: |
-          if [ ! -f audit_results.json ]; then touch audit_results.json; fi
-          echo "# 🛡️ ISO 27001 Audit Report" >> $GITHUB_STEP_SUMMARY
-          echo "### Controls Evaluated: **A.8.28 (Secure Coding)**" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "#### Findings Output:" >> $GITHUB_STEP_SUMMARY
-          echo '```json' >> $GITHUB_STEP_SUMMARY
-          cat audit_results.json >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          for f in github_results.json aws_results.json; do
+            if [ ! -f "$f" ]; then echo "{}" > "$f"; fi
+          done
+          echo "# 🛡️ ISO 27001 Audit Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Controls Evaluated: **A.8.28 (Secure Coding) & A.8.9 (Configuration Management)**" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### GitHub Findings (A.8.28):" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat github_results.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "#### AWS Findings (A.8.9):" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat aws_results.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: 5. Archive Telemetry & Audit Evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: iso27001-audit-evidence
           path: |
-            input.json
-            audit_results.json
+            github_input.json
+            aws_input.json
+            github_results.json
+            aws_results.json
           retention-days: 30
