@@ -70,6 +70,7 @@ jobs:
 
           echo "$VIOLATIONS" | jq .
           COUNT=$(echo "$VIOLATIONS" | jq 'length')
+          echo "Total AWS Violations Found: $COUNT"
           if [ "$COUNT" -gt "0" ]; then
             echo "::error::AWS compliance check failed ($COUNT violation(s))."
             exit 1
