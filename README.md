@@ -9,7 +9,7 @@
 
 | ISO 27001 Control & Name | SOC 2 Control & Name | Telemetry Collector | Rego Policy File | Automated Finding Rules | Severity |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **A.5.3** Segregation of Duties | **CC8.1** Change Management | `github_collector.py` | `policies/iso27001_a8_28.rego` | `a8_28.review_not_required` | High |
+| **A.5.3** Segregation of Duties *Pull requests need to be approved by somebody other than the author of the code* | **CC8.1** Change Management *Document, assess, and approve all changes through structured requests. In code repositories, these are satisfied by pull requests.* | `github_collector.py` | `policies/iso27001_a8_28.rego` | `a8_28.review_not_required` | High |
 | **A.8.9** Configuration Management | **CC8.1** Change Management **CC7.1/CC7.2** System Operations & Monitoring | `aws_collector.py` | `policies/iso27001_a8_9.rego` | `a8_9.baseline_missing`<br>`a8_9.baseline_unapproved`<br>`a8_9.baseline_review_stale`<br>`a8_9.config_not_monitored`<br>`a8_9.drift_detected`<br>`a8_9.unauthorized_change` | High / Med |
 | **A.8.24** Use of Cryptography | **CC6.1** Logical and Physical Access Controls (Data Protection) | Terraform Plan `tfplan.json` | `policies/iac_s3_encryption.rego` | `iac_s3_encryption_missing` | High |
 | **A.8.28** Secure Coding | **CC8.1** Change Management **CC6.1** Logical and Physical Access Controls **CC7.1** System Operations & Monitoring  | `github_collector.py` | `policies/iso27001_a8_28.rego` | `a8_28.standard_not_applied`<br>`a8_28.branch_unprotected`<br>`a8_28.sast_missing`<br>`a8_28.secret_scan_missing`<br>`a8_28.dependency_scan_missing`<br>`a8_28.secrets_in_repo`<br>`a8_28.critical_sast_open`<br>`a8_28.critical_cves_unfixed` | High / Med |
