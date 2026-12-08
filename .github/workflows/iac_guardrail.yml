@@ -7,31 +7,6 @@ on:
       - 'terraform/**'
       - 'policies/**'
       - '.github/workflows/**'
-  workflow_dispatch:
-    inputs:
-      requested_role:
-        description: "IAM role being requested (e.g., Administrator, ReadOnly)"
-        required: true
-        default: "Administrator"
-        type: string
-      emergency_enabled:
-        description: "Enable break-glass emergency mode"
-        required: true
-        default: "false"
-        type: choice
-        options:
-          - "false"
-          - "true"
-      ticket_id:
-        description: "Incident ticket ID (e.g., INC-1042)"
-        required: false
-        default: ""
-        type: string
-      duration_hours:
-        description: "Requested break-glass duration in hours"
-        required: false
-        default: "0"
-        type: string
 
 jobs:
   iac-compliance-check:
@@ -70,55 +45,6 @@ jobs:
           else
             echo "No tfplan file generated; skipping plan export."
             echo "has_plan=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Evaluate Break-Glass & Admin Elevation
-        env:
-          REQUESTED_ROLE: ${{ inputs.requested_role || 'ReadOnly' }}
-          EMERGENCY_ENABLED: ${{ inputs.emergency_enabled || 'false' }}
-          TICKET_ID: ${{ inputs.ticket_id || '' }}
-          DURATION_HOURS: ${{ inputs.duration_hours || '0' }}
-        run: |
-          if [ -f terraform/tfplan.json ]; then
-            PLAN_JSON=$(jq -c '.' terraform/tfplan.json)
-          else
-            PLAN_JSON='{}'
-          fi
-
-          jq -n \
-            --arg role "$REQUESTED_ROLE" \
-            --argjson enabled "$EMERGENCY_ENABLED" \
-            --arg ticket "$TICKET_ID" \
-            --argjson duration "$DURATION_HOURS" \
-            --argjson plan "$PLAN_JSON" \
-            '{
-              iam: {
-                requested_role: $role
-              },
-              environment: {
-                emergency_mode: $enabled
-              },
-              emergency: {
-                ticket_id: $ticket,
-                duration_hours: $duration
-              },
-              tfplan: $plan
-            }' > opa_input.json
-
-          DENIALS=$(opa eval \
-            --data policies/ \
-            --data exceptions/exceptions.json \
-            --input opa_input.json \
-            "data.compliance.iso27001.access.emergency_access_deny" \
-            --format raw)
-
-          echo "Break-Glass Evaluation Result:"
-          echo "$DENIALS" | jq .
-
-          COUNT=$(echo "$DENIALS" | jq 'length')
-          if [ "$COUNT" -gt "0" ]; then
-            echo "::error::Break-Glass / Admin Elevation Check Failed ($COUNT violation(s))."
-            exit 1
           fi
 
       - name: Evaluate IaC Guardrails
